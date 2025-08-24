@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VitaScan - Camera Capture</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style scan.css') }}">
+    <script type="text/javascript" src="{{ url_for('static', filename='app scan.js') }}"></script>
+    <!-- Bootstrap for styling -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container-fluid">
+        <form action="{{ url_for('scan') }}" method="POST" enctype="multipart/form-data" id="scanForm">
+            <div class="camera-app">
+                <!-- Header -->
+                <header class="camera-header">
+                    <h1 class="camera-title">Take a Picture</h1>
+                    <button type="button" class="camera-switch-btn" id="cameraSwitchBtn" title="Switch Camera">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14,2 14,8 20,8"></polyline>
+                            <circle cx="10" cy="16" r="2"></circle>
+                            <path d="m10 10 2 2 4-4"></path>
+                        </svg>
+                    </button>
+                </header>
+
+                <!-- Main Camera Container -->
+                <main class="camera-main">
+                    <!-- Loading State -->
+                    <div class="loading-state" id="loadingState">
+                        <div class="loading-spinner"></div>
+                        <p>Initializing camera...</p>
+                    </div>
+
+                    <!-- Error State -->
+                    <div class="error-state hidden" id="errorState">
+                        <div class="error-icon">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="15" y1="9" x2="9" y2="15"></line>
+                                <line x1="9" y1="9" x2="15" y2="15"></line>
+                            </svg>
+                        </div>
+                        <h3>Camera Access Required</h3>
+                        <p id="errorMessage">Please allow camera access to take photos.</p>
+                        <button type="button" class="btn btn-primary" id="retryBtn">Try Again</button>
+                    </div>
+
+                    <!-- Camera Preview -->
+                    <div class="camera-preview-container hidden" id="cameraContainer">
+                        <video class="camera-preview" id="cameraPreview" autoplay muted playsinline></video>
+                        <canvas class="capture-canvas hidden" id="captureCanvas"></canvas>
+
+                        <!-- Camera Overlay -->
+                        <div class="camera-overlay">
+                            <div class="camera-frame"></div>
+                        </div>
+                    </div>
+
+                    <!-- Photo Preview -->
+                    <div class="photo-preview-container hidden" id="photoPreviewContainer">
+                        <img class="photo-preview" id="photoPreview" alt="Captured photo">
+                    </div>
+
+                    <!-- File Upload Alternative -->
+                    <div class="file-upload-container">
+                        <div class="mb-3">
+                            <label for="imageFile" class="form-label">Or upload an image:</label>
+                            <input type="file" class="form-control" id="imageFile" name="image" accept="image/*">
+                        </div>
+                    </div>
+                </main>
+
+                <!-- Camera Controls -->
+                <div class="camera-controls">
+                    <!-- Capture Mode -->
+                    <div class="capture-controls" id="captureControls">
+                        <button type="button" class="capture-btn" id="captureBtn" title="Take Photo">
+                            <div class="capture-btn-inner"></div>
+                        </button>
+                    </div>
+
+                    <!-- Photo Mode Controls -->
+                    <div class="photo-controls hidden" id="photoControls">
+                        <button type="button" class="btn btn-secondary" id="retakeBtn">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="1 4 1 10 7 10"></polyline>
+                                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                            </svg>
+                            Retake
+                        </button>
+                        <button type="button" class="btn btn-success" id="usePhotoBtn">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20 6L9 17l-5-5"></path>
+                            </svg>
+                            Use Photo
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hidden file input for captured image -->
+                <input type="file" id="capturedImageInput" name="image" accept="image/*" style="display: none;">
+            </div>
+
+            <!-- Personalization Form -->
+            <div class="container mt-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Personalization Options</h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Personalized health check -->
+                        <div class="mb-4">
+                            <label class="form-label">Do you want personalized health check?</label>
+                            <div class="mt-2">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="personalized" id="personalizedYes" value="yes">
+                                    <label class="form-check-label" for="personalizedYes">Yes</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="personalized" id="personalizedNo" value="no" checked>
+                                    <label class="form-check-label" for="personalizedNo">No</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Health conditions (shown when personalized = yes) -->
+                        <div class="mb-4" id="healthConditionsSection">
+                            <label class="form-label">Select your health conditions:</label>
+                            <div class="row g-2 mt-2">
+                                <div class="col-md-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="conditions" value="diabetes" id="diabetes">
+                                        <label class="form-check-label" for="diabetes">Diabetes (Type 1 & 2)</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="conditions" value="heart" id="heart">
+                                        <label class="form-check-label" for="heart">Heart Disease</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="conditions" value="bp" id="bp">
+                                        <label class="form-check-label" for="bp">High Blood Pressure</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="conditions" value="allergies" id="allergies">
+                                        <label class="form-check-label" for="allergies">Food Allergies</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="conditions" value="kidney" id="kidney">
+                                        <label class="form-check-label" for="kidney">Kidney Disease</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="conditions" value="obesity" id="obesity">
+                                        <label class="form-check-label" for="obesity">Obesity</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Natural remedies -->
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="naturalRemedies" id="naturalRemedies">
+                                <label class="form-check-label" for="naturalRemedies">
+                                    <i class="fas fa-leaf me-2 text-success"></i>
+                                    I'm interested in natural remedies and home suggestions
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Religious/dietary preferences -->
+                        <div class="mb-4">
+                            <label class="form-label">Religious/Dietary Preferences:</label>
+                            <div class="row g-2 mt-2">
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="religious" value="halal" id="halal">
+                                        <label class="form-check-label" for="halal">Halal</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="religious" value="vegan" id="vegan">
+                                        <label class="form-check-label" for="vegan">Vegan</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="religious" value="jain" id="jain">
+                                        <label class="form-check-label" for="jain">Jain</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit button -->
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary btn-lg" id="analyzeBtn">
+                                <i class="fas fa-search me-2"></i>
+                                Analyze Product
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <!-- Results Section -->
+        {% if success %}
+        <div class="container mt-4">
+            <div class="alert alert-success">
+                {{ success }}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if error %}
+        <div class="container mt-4">
+            <div class="alert alert-danger">
+                {{ error }}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if extracted_text %}
+        <div class="container mt-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Analysis Results</h5>
+                </div>
+                <div class="card-body">
+                    <h6>Extracted Text:</h6>
+                    <p class="border p-3 bg-light">{{ extracted_text }}</p>
+                    
+                    {% if gemini_response %}
+                    <h6>AI Analysis:</h6>
+                    <div class="border p-3 bg-light">
+                        {{ gemini_response|safe }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer"></div>
+
+    <script>
+        // Camera and form handling JavaScript
+        let currentStream = null;
+        let capturedBlob = null;
+
+        // Initialize camera
+        async function initCamera() {
+            try {
+                const constraints = {
+                    video: {
+                        facingMode: 'environment',
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    }
+                };
+
+                currentStream = await navigator.mediaDevices.getUserMedia(constraints);
+                const video = document.getElementById('cameraPreview');
+                video.srcObject = currentStream;
+
+                // Show camera interface
+                document.getElementById('loadingState').classList.add('hidden');
+                document.getElementById('cameraContainer').classList.remove('hidden');
+            } catch (error) {
+                console.error('Camera error:', error);
+                document.getElementById('loadingState').classList.add('hidden');
+                document.getElementById('errorState').classList.remove('hidden');
+            }
+        }
+
+        // Capture photo
+        document.getElementById('captureBtn').addEventListener('click', function() {
+            const video = document.getElementById('cameraPreview');
+            const canvas = document.getElementById('captureCanvas');
+            const context = canvas.getContext('2d');
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            context.drawImage(video, 0, 0);
+
+            // Convert to blob
+            canvas.toBlob(function(blob) {
+                capturedBlob = blob;
+                const url = URL.createObjectURL(blob);
+                document.getElementById('photoPreview').src = url;
+
+                // Show photo preview
+                document.getElementById('cameraContainer').classList.add('hidden');
+                document.getElementById('photoPreviewContainer').classList.remove('hidden');
+                document.getElementById('captureControls').classList.add('hidden');
+                document.getElementById('photoControls').classList.remove('hidden');
+            }, 'image/jpeg', 0.8);
+        });
+
+        // Retake photo
+        document.getElementById('retakeBtn').addEventListener('click', function() {
+            document.getElementById('cameraContainer').classList.remove('hidden');
+            document.getElementById('photoPreviewContainer').classList.add('hidden');
+            document.getElementById('captureControls').classList.remove('hidden');
+            document.getElementById('photoControls').classList.add('hidden');
+        });
+
+        // Use captured photo
+        document.getElementById('usePhotoBtn').addEventListener('click', function() {
+            if (capturedBlob) {
+                const file = new File([capturedBlob], "capture.jpg", { type: "image/jpeg" });
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+                document.getElementById('capturedImageInput').files = dataTransfer.files;
+                
+                // Hide file upload input since we have a captured image
+                document.getElementById('imageFile').style.display = 'none';
+                
+                // Show success message
+                showToast('Photo captured successfully!', 'success');
+            }
+        });
+
+        // Show/hide health conditions based on personalization choice
+        document.querySelectorAll('input[name="personalized"]').forEach(function(radio) {
+            radio.addEventListener('change', function() {
+                const healthSection = document.getElementById('healthConditionsSection');
+                if (this.value === 'yes') {
+                    healthSection.style.display = 'block';
+                } else {
+                    healthSection.style.display = 'none';
+                    // Clear all checkboxes when hiding
+                    healthSection.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+                }
+            });
+        });
+
+        // Form submission validation
+        document.getElementById('scanForm').addEventListener('submit', function(e) {
+            const fileInput = document.getElementById('imageFile');
+            const capturedInput = document.getElementById('capturedImageInput');
+            
+            if (!fileInput.files.length && !capturedInput.files.length) {
+                e.preventDefault();
+                showToast('Please capture a photo or upload an image first!', 'error');
+                return;
+            }
+        });
+
+        // Toast notification function
+        function showToast(message, type = 'info') {
+            const toastContainer = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast align-items-center text-white bg-${type === 'error' ? 'danger' : 'success'} border-0`;
+            toast.setAttribute('role', 'alert');
+            toast.innerHTML = `
+                <div class="d-flex">
+                    <div class="toast-body">${message}</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            `;
+            toastContainer.appendChild(toast);
+            
+            // Auto-remove after 3 seconds
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.parentNode.removeChild(toast);
+                }
+            }, 3000);
+        }
+
+        // Initialize camera on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initCamera();
+            
+            // Initially hide health conditions
+            document.getElementById('healthConditionsSection').style.display = 'none';
+        });
+
+        // Retry camera
+        document.getElementById('retryBtn').addEventListener('click', function() {
+            document.getElementById('errorState').classList.add('hidden');
+            document.getElementById('loadingState').classList.remove('hidden');
+            initCamera();
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

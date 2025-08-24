@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VitaScan - Analysis Results</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <script type="text/javascript" src="{{ url_for('static', filename='resultpage.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='resultpage.css') }}">
+</head>
+<body>
+    <!-- Header Section -->
+    <header class="header-section">
+        <div class="container">
+            <div class="text-center text-white py-5">
+                <div class="header-icon mb-3">
+                    <i class="bi bi-heart-pulse-fill"></i>
+                </div>
+                <h1 class="display-4 fw-bold mb-3">VitaScan</h1>
+                <h2 class="h4 mb-4">Product Health Analysis Complete</h2>
+                <div class="success-badge">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    Analysis Successful
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container my-5">
+        <!-- VitaScore Hero Section -->
+        <div class="card vitascore-card mb-4">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <div class="vitascore-display text-center">
+                            <div class="score-circle">
+                                <div id="scoreNumber" class="score-number">
+                                    {{ analysis_data.vitascore if analysis_data and analysis_data.vitascore else 0 }}
+                                </div>
+                                <span class="score-total">/100</span>
+                            </div>
+                            <div class="score-rating mt-3">
+                                {% if analysis_data and analysis_data.vitascore >= 80 %}
+                                    <h3 class="text-success fw-bold">Excellent Choice</h3>
+                                {% elif analysis_data and analysis_data.vitascore >= 60 %}
+                                    <h3 class="text-warning fw-bold">Good Choice</h3>
+                                {% else %}
+                                    <h3 class="text-danger fw-bold">Consider Alternatives</h3>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="health-summary">
+                            {% if conditions %}
+                                <div class="status-item mb-3">
+                                    <i class="bi bi-shield-check text-success me-2"></i>
+                                    <span class="fw-medium">Safe for your health conditions</span>
+                                </div>
+                            {% endif %}
+                            <div class="status-item mb-3">
+                                <i class="bi bi-heart text-danger me-2"></i>
+                                <span class="fw-medium">Rich in essential nutrients</span>
+                            </div>
+                            {% if (analysis_data.vitascore) < 80 %}
+                                <div class="status-item">
+                                    <i class="bi bi-info-circle text-warning me-2"></i>
+                                    <span class="fw-medium">Minor considerations noted</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Information Card -->
+        <div class="card mb-4">
+            <div class="card-header product-header">
+                <h4 class="mb-0 text-white">
+                    <i class="bi bi-box me-2"></i>
+                    Scanned Product Information
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="product-image-placeholder">
+                            <div class="image-content text-center py-3">
+                                {% if product_image %}
+                                    <img src="{{ url_for('static', filename='uploads/' ~ product_image) }}"
+                                         alt="Product Image"
+                                         class="img-fluid rounded shadow border border-2"
+                                         style="max-height:220px;">
+                                    <div class="mt-2 text-success fw-bold">
+                                        <i class="bi bi-check-circle-fill"></i> Image scanned successfully!
+                                    </div>
+                                {% else %}
+                                    <i class="bi bi-image text-muted" style="font-size:48px;"></i>
+                                    <p class="text-muted mt-2">No Image Available</p>
+                                {% endif %}
+                            </div>
+                            <div class="scan-badge">
+                                Scanned by VitaScan
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="scan-details-grid">
+                            <div class="detail-item">
+                                <strong>Processed by:</strong>
+                                <span>VitaScan AI Engine</span>
+                            </div>
+                            <div class="detail-item">
+                                <strong>Scan date:</strong>
+                                <span>{{ scan_date }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <strong>Processing time:</strong>
+                                <span>{{ processing_time }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <strong>Accuracy:</strong>
+                                <span class="text-success">{{ accuracy }} Confident</span>
+                            </div>
+                            {% if conditions %}
+                            <div class="detail-item">
+                                <strong>Health conditions:</strong>
+                                <span>{{ conditions | join(', ') | title }}</span>
+                            </div>
+                            {% endif %}
+                            {% if religious %}
+                            <div class="detail-item">
+                                <strong>Dietary preferences:</strong>
+                                <span>{{ religious | join(', ') | title }}</span>
+                            </div>
+                            {% endif %}
+                            <!-- Line 232: Product Name -->
+                            <div class="detail-item mb-2">
+                                <strong class="text-primary">Product Name:</strong>
+                                <span class="fs-5 fw-semibold text-dark">
+                                    {% if extracted_text %}
+                                        {{ extracted_text.split('\n')[0] | title }}
+                                    {% else %}
+                                        <span class="text-muted">Unknown Product</span>
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ingredients Analysis Card -->
+        <div class="card mb-4">
+            <div class="card-header ingredients-header">
+                <h4 class="mb-0 text-white">
+                    <i class="bi bi-list-check me-2"></i>
+                    Comprehensive Ingredients Analysis
+                </h4>
+            </div>
+            <div class="card-body">
+                {% if extracted_text %}
+                <div class="ingredients-text mb-4">
+                    <h6>Extracted Product Information:</h6>
+                    <div class="ingredients-box">
+                        {{ extracted_text[:500] }}{% if extracted_text|length > 500 %}...{% endif %}
+                    </div>
+                </div>
+                {% endif %}
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="beneficial-ingredients">
+                            <h5 class="text-success mb-3">
+                                <i class="bi bi-check-circle me-2"></i>
+                                Beneficial Ingredients
+                            </h5>
+                            {% if analysis_data.ingredients %}
+                                {% for ingredient in analysis_data.ingredients[:3] %}
+                                <div class="ingredient-item mb-3">
+                                    <strong>{{ ingredient | title }}</strong>
+                                    <p class="mb-0 text-muted">Provides essential nutrients</p>
+                                </div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="caution-ingredients">
+                            <h5 class="text-warning mb-3">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                Monitor These Ingredients
+                            </h5>
+                            <div class="ingredient-item mb-3">
+                                <strong>Preservatives</strong>
+                                <p class="mb-0 text-muted">Generally safe in normal amounts</p>
+                            </div>
+                            {% if 'allergies' in conditions %}
+                            <div class="ingredient-item mb-3">
+                                <strong>Potential allergens</strong>
+                                <p class="mb-0 text-muted">Check for your specific allergies</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Health Condition Analysis Card -->
+        {% if conditions %}
+        <div class="card mb-4">
+            <div class="card-header health-header">
+                <h4 class="mb-0 text-white">
+                    <i class="bi bi-heart-pulse me-2"></i>
+                    Personal Health Analysis
+                </h4>
+            </div>
+            <div class="card-body">
+                {% for condition in conditions %}
+                    {% if condition == 'diabetes' %}
+                    <div class="alert alert-success d-flex align-items-start">
+                        <i class="bi bi-check-circle-fill text-success me-3 mt-1"></i>
+                        <div>
+                            <strong>Diabetes Friendly</strong>
+                            <p class="mb-0">{{ analysis_data.health_status.diabetes.message if analysis_data.health_status.diabetes }}</p>
+                        </div>
+                    </div>
+                    {% elif condition == 'heart' %}
+                    <div class="alert alert-success d-flex align-items-start">
+                        <i class="bi bi-check-circle-fill text-success me-3 mt-1"></i>
+                        <div>
+                            <strong>Heart Disease Friendly</strong>
+                            <p class="mb-0">{{ analysis_data.health_status.heart.message if analysis_data.health_status.heart }}</p>
+                        </div>
+                    </div>
+                    {% elif condition == 'bp' %}
+                    <div class="alert alert-info d-flex align-items-start">
+                        <i class="bi bi-info-circle-fill text-info me-3 mt-1"></i>
+                        <div>
+                            <strong>Blood Pressure Consideration</strong>
+                            <p class="mb-0">Monitor sodium content. Choose low-sodium options when available.</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- AI Analysis Card -->
+        {% if gemini_response %}
+        
+        <div class="card mb-4">
+            <div class="card-header recommendations-header">
+                <h4 class="mb-0 text-white">
+                    <i class="bi bi-lightbulb me-2"></i>
+                    VitaScan AI Analysis & Recommendations
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="analysis-content">
+                    <!-- Display the HTML-formatted Gemini response -->
+                    <div class="analysis-text">
+                        {{ gemini_response | safe }}
+                    </div>
+                    
+                    <!-- Additional context section -->
+                    {% if analysis_data and analysis_data.context %}
+                    <div class="analysis-context mt-4">
+                        <h5 class="mb-3">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Additional Context
+                        </h5>
+                        <div class="context-details">
+                            {{ analysis_data.context | safe }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Action Center -->
+        <div class="card action-center mb-5">
+            <div class="card-body">
+                <h4 class="text-center mb-4 text-white">What would you like to do next?</h4>
+                <div class="row g-3">
+                    <div class="col-md-3 col-6">
+                        <button class="btn action-btn w-100" onclick="scanAnother()">
+                            <i class="bi bi-camera-fill"></i>
+                            <span>Scan Another</span>
+                        </button>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <button class="btn action-btn w-100" onclick="downloadReport()">
+                            <i class="bi bi-download"></i>
+                            <span>Download Report</span>
+                        </button>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <button class="btn action-btn w-100" onclick="shareResults()">
+                            <i class="bi bi-share-fill"></i>
+                            <span>Share Results</span>
+                        </button>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <button class="btn action-btn w-100" onclick="goHome()">
+                            <i class="bi bi-house-fill"></i>
+                            <span>VitaScan Home</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer-section">
+        <div class="container">
+            <div class="row align-items-center py-4">
+                <div class="col-md-6">
+                    <h5 class="text-white mb-2">VitaScan</h5>
+                    <p class="text-white-50 mb-3">Empowering healthier choices through intelligent food analysis</p>
+                    <div class="privacy-badges">
+                        <span class="badge me-2">
+                            <i class="bi bi-shield-lock me-1"></i>
+                            100% Private
+                        </span>
+                        <span class="badge me-2">
+                            <i class="bi bi-x-circle me-1"></i>
+                            Not Stored
+                        </span>
+                        <span class="badge">
+                            <i class="bi bi-person-check me-1"></i>
+                            Your Control
+                        </span>
+                    </div>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <button class="btn btn-outline-light me-2">
+                        <i class="bi bi-question-circle me-1"></i>
+                        FAQs
+                    </button>
+                    <button class="btn btn-outline-light">
+                        <i class="bi bi-headset me-1"></i>
+                        Support
+                    </button>
+                    <div class="mt-3">
+                        <small class="text-white-50">
+                            © 2025 VitaScan. For informational purposes only.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Share Modal -->
+    <div class="modal fade" id="shareModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Share Your VitaScan Results</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Share your health analysis results:</p>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary" onclick="shareToSocial('twitter')">
+                            <i class="bi bi-twitter me-2"></i>Share on Twitter
+                        </button>
+                        <button class="btn btn-primary" onclick="shareToSocial('facebook')">
+                            <i class="bi bi-facebook me-2"></i>Share on Facebook
+                        </button>
+                        <button class="btn btn-success" onclick="shareToSocial('whatsapp')">
+                            <i class="bi bi-whatsapp me-2"></i>Share on WhatsApp
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Animation for score display
+        function animateScore(targetScore) {
+            const scoreElement = document.querySelector('.score-number');
+            let currentScore = 0;
+            const increment = targetScore / 50; // 50 steps animation
+            
+            const timer = setInterval(() => {
+                currentScore += increment;
+                if (currentScore >= targetScore) {
+                    currentScore = targetScore;
+                    clearInterval(timer);
+                }
+                scoreElement.textContent = Math.round(currentScore);
+            }, 30);
+        }
+
+
+        // Action button functions
+        function scanAnother() {
+            window.location.href = "{{ url_for('scan') }}";
+        }
+
+        function downloadReport() {
+            window.print();
+        }
+
+        function shareResults() {
+            const modal = new bootstrap.Modal(document.getElementById('shareModal'));
+            modal.show();
+        }
+
+        function goHome() {
+            window.location.href = "{{ url_for('home') }}";
+        }
+
+        function shareToSocial(platform) {
+            const shareText = "Check out my VitaScan health analysis results! 🌟";
+            const shareUrl = window.location.href;
+            
+            let url;
+            switch(platform) {
+                case 'twitter':
+                    url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
+                    break;
+                case 'facebook':
+                    url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
+                    break;
+                case 'whatsapp':
+                    url = `https://wa.me/?text=${encodeURIComponent(shareText + ' ' + shareUrl)}`;
+                    break;
+            }
+            window.open(url, '_blank', 'width=600,height=400');
+        }
+    </script>
+</body>
+</html>

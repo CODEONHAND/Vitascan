@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VitaScan - Scan Your Health. Know Your Product.</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style(2).css') }}">
+    <script type="text/javascript" src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg fixed-top shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold d-flex align-items-center" href="javascript:void(0)"
+                onclick="showPage('home')">
+                <i class="bi bi-heart-pulse-fill me-2 fs-4"></i>
+                <span>VitaScan</span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="javascript:void(0)" onclick="showPage('home')">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="javascript:void(0)" onclick="showPage('how-it-works')">How It
+                            Works</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="javascript:void(0)" onclick="showPage('features')">Features</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="javascript:void(0)" onclick="showPage('faqs')">FAQs</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="javascript:void(0)" onclick="showPage('news')">News</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="javascript:void(0)" onclick="showPage('contact')">Contact</a>
+                    </li>
+                </ul>
+
+                <div class="d-flex align-items-center gap-3">
+                    <!-- Dark/Light Mode Toggle -->
+                    <button class="btn btn-outline-secondary btn-sm" id="themeToggle" title="Toggle theme">
+                        <i class="bi bi-sun-fill" id="themeIcon"></i>
+                    </button>
+
+                    <!-- AI Bot Button -->
+                    <button class="btn btn-primary btn-sm" id="aiChatBtn">
+                        <i class="bi bi-robot me-1"></i>AI Bot
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Home Page -->
+    <div id="home-page" class="page active">
+        <!-- Hero Section -->
+        <section class="hero-section min-vh-100 d-flex align-items-center">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-lg-7 d-flex align-items-center">
+                        <div class="hero-content w-100">
+                            <h1 class="display-4 fw-bold mb-4">
+                                Scan Your Health. Know Your Product.
+                            </h1>
+                            <p class="lead mb-4">
+                                Empowering informed health decisions through intelligent product analysis
+                            </p>
+                            <div class="d-flex align-items-center gap-3 flex-wrap">
+                                <form action="/scan" method="POST" enctype="multipart/form-data" class="m-0 p-0">
+                                    <input type="file" name="image" accept="image/*" required style="display: none;" id="imageInput">
+                                    <label for="imageInput" class="btn btn-primary btn-lg mb-0">
+                                        <i class="bi bi-qr-code-scan me-2"></i> Choose Image
+                                    </label>
+                                </form>
+                                <a href="{{ url_for('scan') }}" class="btn btn-success btn-lg mb-0">
+                                    <i class="bi bi-play-circle me-2"></i> Start Scanning Now
+                                </a>
+                                <button type="button" class="btn btn-outline-primary btn-lg mb-0" id="heroAiBot">
+                                    <i class="bi bi-robot me-2"></i> AI Assistant
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-5 d-flex align-items-center justify-content-end">
+                        <div class="hero-image text-end w-100">
+                            <img src="https://myhealth-redcliffelabs.redcliffelabs.com/media/blogcard-images/3129/0c8bf2a9-c7e2-4eb5-9d66-de5e243f5da1.jpg"
+                                alt="VitaScan Healthcare Interface" class="img-fluid rounded-4 shadow-lg">
+                        </div>
+                    </div>
+                    <!-- Our Vision Section -->
+                    <section id="how-it-works" class="section-padding">
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-lg-8 mx-auto text-center">
+                                    <div class="section-badge mb-3">
+                                        <span
+                                            class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill">
+                                            <i class="fas fa-bullseye me-2"></i>Our Mission
+                                        </span>
+                                    </div>
+                                    <h2 class="section-title mb-4">Why VitaScan?</h2>
+                                    <p class="section-subtitle mb-5">
+                                        In today's world, understanding what we consume is crucial for our health.
+                                        VitaScan
+                                        was created to help people identify harmful ingredients, understand product
+                                        safety,
+                                        and support healthcare awareness. We believe everyone deserves access to clear,
+                                        actionable health information about their food and medicine choices.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="row mb-5">
+                                <div class="col-12 text-center">
+                                    <h3 class="mb-4">Who we help?</h3>
+                                </div>
+                            </div>
+
+                            <div class="row g-4">
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="user-card">
+                                        <div class="card h-100 border-0 shadow-sm">
+                                            <div class="card-body text-center p-4">
+                                                <div class="user-icon mb-3">
+                                                    <div class="icon-wrapper bg-danger bg-opacity-10">
+                                                        <i class="fas fa-heartbeat text-danger"></i>
+                                                    </div>
+                                                </div>
+                                                <h5 class="card-title">Diabetic Patients</h5>
+                                                <p class="card-text text-muted">Monitor sugar and carb content in food
+                                                    products</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="user-card">
+                                        <div class="card h-100 border-0 shadow-sm">
+                                            <div class="card-body text-center p-4">
+                                                <div class="user-icon mb-3">
+                                                    <div class="icon-wrapper bg-success bg-opacity-10">
+                                                        <i class="fas fa-users text-success"></i>
+                                                    </div>
+                                                </div>
+                                                <h5 class="card-title">Parents</h5>
+                                                <p class="card-text text-muted">Ensure safe and healthy food choices for
+                                                    children</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="user-card">
+                                        <div class="card h-100 border-0 shadow-sm">
+                                            <div class="card-body text-center p-4">
+                                                <div class="user-icon mb-3">
+                                                    <div class="icon-wrapper bg-warning bg-opacity-10">
+                                                        <i class="fas fa-heart text-warning"></i>
+                                                    </div>
+                                                </div>
+                                                <h5 class="card-title">Heart Patients</h5>
+                                                <p class="card-text text-muted">Avoid high sodium and harmful fats in
+                                                    products</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="user-card">
+                                        <div class="card h-100 border-0 shadow-sm">
+                                            <div class="card-body text-center p-4">
+                                                <div class="user-icon mb-3">
+                                                    <div class="icon-wrapper bg-info bg-opacity-10">
+                                                        <i class="fas fa-seedling text-info"></i>
+                                                    </div>
+                                                </div>
+                                                <h5 class="card-title">Rural Users</h5>
+                                                <p class="card-text text-muted">Access to health information in remote
+                                                    areas
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="user-card">
+                                        <div class="card h-100 border-0 shadow-sm">
+                                            <div class="card-body text-center p-4">
+                                                <div class="user-icon mb-3">
+                                                    <div class="icon-wrapper bg-primary bg-opacity-10">
+                                                        <i class="fas fa-globe text-primary"></i>
+                                                    </div>
+                                                </div>
+                                                <h5 class="card-title">Everyone</h5>
+                                                <p class="card-text text-muted">Make informed choices about daily
+                                                    consumption</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                    <!-- User Reviews Section -->
+                    <section class="section-padding">
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-lg-8 mx-auto text-center">
+                                    <div class="section-badge mb-3">
+                                        <span
+                                            class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill">
+                                            <i class="fas fa-comments me-2"></i>Testimonials
+                                        </span>
+                                    </div>
+                                    <h2 class="section-title mb-4">What Our Users Say</h2>
+                                    <p class="section-subtitle mb-5">Real stories from people who trust VitaScan for
+                                        their
+                                        health decisions</p>
+                                </div>
+                            </div>
+
+                            <div class="row g-4">
+                                <div class="col-lg-4">
+                                    <div class="testimonial-card">
+                                        <div class="card h-100 border-0 shadow-sm">
+                                            <div class="card-body p-4">
+                                                <div class="d-flex align-items-center mb-3">
+                                                    <div class="me-3">
+                                                        <div class="avatar-wrapper">
+                                                            <span class="display-6">👩‍⚕️</span>
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <h6 class="mb-0">Anurag Mishra</h6>
+                                                        <small class="text-muted">Blood Pressure Patient</small>
+                                                    </div>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <span class="text-warning">★★★★★</span>
+                                                </div>
+                                                <p class="card-text">"VitaScan helps me check sugar content instantly.
+                                                    Life-changing for diabetics!"</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-4">
+                                    <div class="testimonial-card">
+                                        <div class="card h-100 border-0 shadow-sm">
+                                            <div class="card-body p-4">
+                                                <div class="d-flex align-items-center mb-3">
+                                                    <div class="me-3">
+                                                        <div class="avatar-wrapper">
+                                                            <span class="display-6">👨‍💼</span>
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <h6 class="mb-0">Rajesh Patel</h6>
+                                                        <small class="text-muted">Heart Patient</small>
+                                                    </div>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <span class="text-warning">★★★★★</span>
+                                                </div>
+                                                <p class="card-text">"Perfect for checking sodium levels in packaged
+                                                    foods.
+                                                    Highly recommended!"</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-4">
+                                    <div class="testimonial-card">
+                                        <div class="card h-100 border-0 shadow-sm">
+                                            <div class="card-body p-4">
+                                                <div class="d-flex align-items-center mb-3">
+                                                    <div class="me-3">
+                                                        <div class="avatar-wrapper">
+                                                            <span class="display-6">👩‍👧‍👦</span>
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <h6 class="mb-0">Manokant Sharma</h6>
+                                                        <small class="text-muted">Parent</small>
+                                                    </div>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <span class="text-warning">★★★★★</span>
+                                                </div>
+                                                <p class="card-text">"Essential tool for checking if products are safe
+                                                    for
+                                                    my kids. Peace of mind!"</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                    <!-- Stats Row -->
+                    <div class="row mt-5 pt-5">
+                        <div class="col-lg-3 col-md-6 mb-4">
+                            <div class="text-center">
+                                <h3 class="display-5 fw-bold text-primary">98%</h3>
+                                <p class="text-muted">Accuracy Rate</p>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-4">
+                            <div class="text-center">
+                                <h3 class="display-5 fw-bold text-primary">24/7</h3>
+                                <p class="text-muted">Support Available</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        </section>
+
+        <!-- Home Footer -->
+        <footer class="py-5">
+            <div class="container">
+                <div class="row g-4">
+                    <div class="col-lg-4">
+                        <h5 class="fw-bold mb-3">VitaScan</h5>
+                        <p class="mb-3">Empowering healthier choices through intelligent product analysis and
+                            personalized health insights.</p>
+                        <p class="text-muted small"><strong>Mission:</strong> Making health information accessible to
+                            everyone, everywhere.</p>
+                        <div class="d-flex gap-2 mt-3">
+                            <span class="badge bg-success">FDA Compliant</span>
+                            <span class="badge bg-success">HIPAA Secure</span>
+                        </div>
+                    </div>
+                    <div class="col-lg-2">
+                        <h6 class="fw-bold mb-3">Quick Links</h6>
+                        <ul class="list-unstyled">
+                            <li><a href="javascript:void(0)" onclick="showPage('home')"
+                                    class="text-decoration-none">Home</a></li>
+                            <li><a href="javascript:void(0)" onclick="showPage('how-it-works')"
+                                    class="text-decoration-none">How It Works</a></li>
+                            <li><a href="javascript:void(0)" onclick="showPage('features')"
+                                    class="text-decoration-none">Features</a></li>
+                            <li><a href="javascript:void(0)" onclick="showPage('faqs')"
+                                    class="text-decoration-none">FAQs</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-lg-3">
+                        <h6 class="fw-bold mb-3">Health Resources</h6>
+                        <ul class="list-unstyled small">
+                            <li><a href="#" target="_blank" class="text-decoration-none">FDA Food Database</a></li>
+                            <li><a href="#" target="_blank" class="text-decoration-none">Nutrition Guidelines</a></li>
+                            <li><a href="#" target="_blank" class="text-decoration-none">Allergy Information</a></li>
+                            <li><a href="#" target="_blank" class="text-decoration-none">Emergency Contacts</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-lg-3">
+                        <h6 class="fw-bold mb-3">Newsletter Signup</h6>
+                        <p class="small text-muted mb-3">Get health tips and product safety alerts</p>
+                        <form class="newsletter-form">
+                            <div class="input-group mb-3">
+                                <input type="email" class="form-control form-control-sm" placeholder="Your email"
+                                    required>
+                                <button class="btn btn-primary btn-sm" type="submit">Subscribe</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <hr class="my-4">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p class="mb-0 small">© 2025 VitaScan. All rights reserved.</p>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <div class="social-links">
+                            <a href="#" class="btn btn-outline-primary btn-sm me-2" target="_blank">
+                                <i class="bi bi-facebook"></i>
+                            </a>
+                            <a href="#" class="btn btn-outline-primary btn-sm me-2" target="_blank">
+                                <i class="bi bi-twitter"></i>
+                            </a>
+                            <a href="#" class="btn btn-outline-primary btn-sm" target="_blank">
+                                <i class="bi bi-linkedin"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- How It Works Page -->
+    <form id="vitascanForm" action="{{ url_for('upload_product') }}" method="POST" enctype="multipart/form-data">
+        <div id="how-it-works-page" class="page">
+            <section class="py-5 mt-5">
+                <div class="container">
+                    <div class="text-center mb-5">
+                        <h1 class="display-4 fw-bold">How VitaScan Works</h1>
+                        <p class="lead">Simple health scanning in 4 easy steps</p>
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-lg-3 col-md-6">
+                            <div class="card h-100 border-0 shadow-sm text-center">
+                                <div class="card-body p-4">
+                                    <div class="step-icon mb-3">📷</div>
+
+                                    <h5 class="fw-bold">1. Capture</h5>
+                                    <p class="text-muted">Take a clear photo of any product label or ingredient list</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <div class="card h-100 border-0 shadow-sm text-center">
+                                <div class="card-body p-4">
+                                    <div class="step-icon mb-3">🔍</div>
+                                    <h5 class="fw-bold">2. Analyze</h5>
+                                    <p class="text-muted">Our AI-powered OCR technology reads and analyzes ingredients
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <div class="card h-100 border-0 shadow-sm text-center">
+                                <div class="card-body p-4">
+                                    <div class="step-icon mb-3">⭐</div>
+                                    <h5 class="fw-bold">3. Score</h5>
+                                    <p class="text-muted">Get instant VitaScore health rating based on your conditions
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <div class="card h-100 border-0 shadow-sm text-center">
+                                <div class="card-body p-4">
+                                    <div class="step-icon mb-3">✅</div>
+                                    <h5 class="fw-bold">4. Decide</h5>
+                                    <p class="text-muted">Make informed choices with personalized recommendations</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Form Section -->
+                    <!-- Section deleted -->
+                    <!-- Technology Details -->
+                    <section>
+                        <div class="row mt-5">
+                            <div class="col-lg-6">
+                                <h3 class="fw-bold mb-4">Advanced OCR Technology</h3>
+                                <p>Our optical character recognition system uses state-of-the-art machine learning to
+                                    accurately read ingredient lists from any product label, even in challenging
+                                    lighting
+                                    conditions.</p>
+                                <ul class="list-unstyled">
+                                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>98% accuracy rate</li>
+                                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>Works in multiple
+                                        languages
+                                    </li>
+                                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>Handles various label
+                                        formats</li>
+                                </ul>
+                            </div>
+                            <div class="col-lg-6">
+                                <h3 class="fw-bold mb-4">AI Health Analysis</h3>
+                                <p>Our AI engine cross-references ingredients against medical databases and your
+                                    personal
+                                    health conditions to provide accurate, personalized health recommendations.</p>
+                                <ul class="list-unstyled">
+                                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>Personalized health
+                                        scoring
+                                    </li>
+                                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>Allergen detection</li>
+                                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>Drug interaction
+                                        warnings
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                </div>
+            </section>
+
+
+
+            <!-- How It Works Footer -->
+            <footer class="py-5">
+                <div class="container">
+                    <div class="row g-4">
+                        <div class="col-lg-4">
+                            <h5 class="fw-bold mb-3">Technology Insights</h5>
+                            <p class="small text-muted mb-3">Stay updated with the latest in health scanning technology
+                                and
+                                AI innovations that power VitaScan.</p>
+                            <div class="d-flex gap-2">
+                                <span class="badge bg-info">OCR Tech</span>
+                                <span class="badge bg-info">AI Powered</span>
+                                <span class="badge bg-info">Real-time</span>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <h6 class="fw-bold mb-3">Learn More</h6>
+                            <ul class="list-unstyled small">
+                                <li><a href="javascript:void(0)" onclick="showPage('features')"
+                                        class="text-decoration-none">Product Features</a></li>
+                                <li><a href="#" target="_blank" class="text-decoration-none">Technical Documentation</a>
+                                </li>
+                                <li><a href="#" target="_blank" class="text-decoration-none">API Integration</a></li>
+                                <li><a href="#" target="_blank" class="text-decoration-none">Developer Resources</a>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-lg-4">
+                            <h6 class="fw-bold mb-3">Support</h6>
+                            <p class="small"><i class="bi bi-telephone-fill me-2"></i>+1-800-VITASCAN</p>
+                            <p class="small"><i class="bi bi-envelope-fill me-2"></i>support@vitascan.com</p>
+                            <p class="small"><i class="bi bi-clock-fill me-2"></i>24/7 Support Available</p>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+
+        <!-- Features Page -->
+        <div id="features-page" class="page">
+            <section class="py-5 mt-5">
+                <div class="container">
+                    <div class="text-center mb-5">
+                        <h1 class="display-4 fw-bold">VitaScan Features</h1>
+                        <p class="lead">Complete health analysis toolkit</p>
+                    </div>
+
+                    <div class="row g-4" id="featuresGrid">
+                        <!-- Features will be populated by JavaScript -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Features Footer -->
+            <footer class="py-5">
+                <div class="container">
+                    <div class="row g-4">
+                        <div class="col-lg-3">
+                            <h5 class="fw-bold mb-3">Feature Highlights</h5>
+                            <p class="small text-muted">Discover all the powerful features that make VitaScan the
+                                leading
+                                health scanning application.</p>
+                        </div>
+                        <div class="col-lg-3">
+                            <h6 class="fw-bold mb-3">Health Conditions</h6>
+                            <ul class="list-unstyled small">
+                                <li><i class="bi bi-heart-fill text-danger me-2"></i>Diabetes Support</li>
+                                <li><i class="bi bi-heart-fill text-danger me-2"></i>Heart Disease</li>
+                                <li><i class="bi bi-heart-fill text-danger me-2"></i>Hypertension</li>
+                                <li><i class="bi bi-heart-fill text-danger me-2"></i>Kidney Disease</li>
+                            </ul>
+                        </div>
+                        <div class="col-lg-3">
+                            <h6 class="fw-bold mb-3">Dietary Preferences</h6>
+                            <ul class="list-unstyled small">
+                                <li><i class="bi bi-check-circle text-success me-2"></i>Halal Certified</li>
+                                <li><i class="bi bi-check-circle text-success me-2"></i>Vegan Options</li>
+                                <li><i class="bi bi-check-circle text-success me-2"></i>Jain Compatible</li>
+                                <li><i class="bi bi-check-circle text-success me-2"></i>Kosher Verified</li>
+                            </ul>
+                        </div>
+                        <div class="col-lg-3">
+                            <h6 class="fw-bold mb-3">Download App</h6>
+                            <p class="small text-muted mb-3">Get VitaScan on your mobile device</p>
+                            <div class="d-flex flex-column gap-2">
+                                <a href="#" class="btn btn-outline-dark btn-sm" target="_blank">
+                                    <i class="bi bi-apple me-2"></i>App Store
+                                </a>
+                                <a href="#" class="btn btn-outline-success btn-sm" target="_blank">
+                                    <i class="bi bi-google-play me-2"></i>Play Store
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+
+        <!-- FAQs Page -->
+        <div id="faqs-page" class="page">
+            <section class="py-5 mt-5">
+                <div class="container">
+                    <div class="text-center mb-5">
+                        <h1 class="display-4 fw-bold">Frequently Asked Questions</h1>
+                        <p class="lead">Get answers to common questions about VitaScan</p>
+                    </div>
+
+                    <div class="row justify-content-center">
+                        <div class="col-lg-8">
+                            <div class="accordion" id="faqAccordion">
+                                <!-- FAQ items will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FAQs Footer -->
+            <footer class="py-5">
+                <div class="container">
+                    <div class="row g-4">
+                        <div class="col-lg-4">
+                            <h5 class="fw-bold mb-3">Still Have Questions?</h5>
+                            <p class="small text-muted mb-3">Our support team is here to help you 24/7. Don't hesitate
+                                to
+                                reach out for personalized assistance.</p>
+                            <button class="btn btn-primary btn-sm" onclick="showPage('contact')">Contact
+                                Support</button>
+                        </div>
+                        <div class="col-lg-4">
+                            <h6 class="fw-bold mb-3">Popular Topics</h6>
+                            <ul class="list-unstyled small">
+                                <li><a href="#" class="text-decoration-none">Getting Started Guide</a></li>
+                                <li><a href="#" class="text-decoration-none">Privacy & Security</a></li>
+                                <li><a href="#" class="text-decoration-none">Health Condition Setup</a></li>
+                                <li><a href="#" class="text-decoration-none">Scanning Tips</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-lg-4">
+                            <h6 class="fw-bold mb-3">Health Disclaimer</h6>
+                            <p class="small text-muted">VitaScan is an educational tool and should not replace
+                                professional
+                                medical advice. Always consult healthcare providers for medical decisions.</p>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+
+        <!-- News Page -->
+        <div id="news-page" class="page">
+            <section class="py-5 mt-5">
+                <div class="container">
+                    <div class="text-center mb-5">
+                        <h1 class="display-4 fw-bold">Health News & Updates</h1>
+                        <p class="lead">Stay informed about the latest in health and food safety</p>
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-lg-4">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <span class="badge bg-warning me-2">Regulation</span>
+                                        <small class="text-muted">Jul 25, 2025</small>
+                                    </div>
+                                    <h5 class="card-title">New FDA Guidelines on Food Additives</h5>
+                                    <p class="card-text text-muted">Recent FDA updates on artificial additives and their
+                                        health implications for consumers nationwide...</p>
+                                    <a href="#" class="btn btn-outline-primary btn-sm">Read More</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <span class="badge bg-danger me-2">Health Alert</span>
+                                        <small class="text-muted">Jul 20, 2025</small>
+                                    </div>
+                                    <h5 class="card-title">Rise in Hidden Sugar Content</h5>
+                                    <p class="card-text text-muted">Study reveals concerning trends in hidden sugars in
+                                        everyday products and their impact on public health...</p>
+                                    <a href="#" class="btn btn-outline-primary btn-sm">Read More</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <span class="badge bg-info me-2">Product Update</span>
+                                        <small class="text-muted">Jul 15, 2025</small>
+                                    </div>
+                                    <h5 class="card-title">VitaScan AI Update: Enhanced Accuracy</h5>
+                                    <p class="card-text text-muted">Our latest AI model improves ingredient recognition
+                                        by
+                                        15% and adds support for 12 new languages...</p>
+                                    <a href="#" class="btn btn-outline-primary btn-sm">Read More</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Health Tips Section -->
+                    <div class="mt-5">
+                        <h3 class="fw-bold mb-4">Weekly Health Tips</h3>
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <div class="card border-0 bg-primary text-white">
+                                    <div class="card-body">
+                                        <h6 class="card-title">💡 Tip of the Week</h6>
+                                        <p class="card-text">Check ingredient lists for hidden sodium sources like
+                                            monosodium glutamate (MSG), sodium benzoate, and sodium phosphate.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card border-0 bg-success text-white">
+                                    <div class="card-body">
+                                        <h6 class="card-title">🌿 Natural Alternative</h6>
+                                        <p class="card-text">Replace artificial sweeteners with natural options like
+                                            stevia,
+                                            monk fruit, or small amounts of honey.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- News Footer -->
+            <footer class="py-5">
+                <div class="container">
+                    <div class="row g-4">
+                        <div class="col-lg-4">
+                            <h5 class="fw-bold mb-3">Health News Sources</h5>
+                            <p class="small text-muted mb-3">We partner with leading health organizations to bring you
+                                the
+                                most accurate and up-to-date health information.</p>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <span class="badge bg-secondary">WHO</span>
+                                <span class="badge bg-secondary">FDA</span>
+                                <span class="badge bg-secondary">CDC</span>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <h6 class="fw-bold mb-3">Subscribe to Alerts</h6>
+                            <p class="small text-muted mb-3">Get instant notifications about food recalls and health
+                                alerts
+                            </p>
+                            <form class="newsletter-form">
+                                <div class="input-group">
+                                    <input type="email" class="form-control form-control-sm" placeholder="Your email"
+                                        required>
+                                    <button class="btn btn-warning btn-sm" type="submit">Subscribe</button>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="col-lg-4">
+                            <h6 class="fw-bold mb-3">Emergency Resources</h6>
+                            <ul class="list-unstyled small">
+                                <li><a href="#" target="_blank" class="text-decoration-none">Poison Control:
+                                        1-800-222-1222</a></li>
+                                <li><a href="#" target="_blank" class="text-decoration-none">FDA Food Safety Hotline</a>
+                                </li>
+                                <li><a href="#" target="_blank" class="text-decoration-none">Allergy Emergency Guide</a>
+                                </li>
+                                <li><a href="#" target="_blank" class="text-decoration-none">Diabetes Emergency Kit</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+
+        <!-- Contact Page -->
+        <div id="contact-page" class="page">
+            <section class="py-5 mt-5">
+                <div class="container">
+                    <div class="text-center mb-5">
+                        <h1 class="display-4 fw-bold">Contact VitaScan</h1>
+                        <p class="lead">We're here to help you make healthier choices</p>
+                    </div>
+
+                    <div class="row g-5">
+                        <div class="col-lg-4">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="card-body text-center p-4">
+                                    <i class="bi bi-envelope-fill fs-1 text-primary mb-3"></i>
+                                    <h5 class="fw-bold">Email</h5>
+                                    <p class="text-muted">support@vitascan.com</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="card-body text-center p-4">
+                                    <i class="bi bi-telephone-fill fs-1 text-primary mb-3"></i>
+                                    <h5 class="fw-bold">Phone</h5>
+                                    <p class="text-muted">+1-800-VITASCAN</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="card-body text-center p-4">
+                                    <i class="bi bi-clock-fill fs-1 text-primary mb-3"></i>
+                                    <h5 class="fw-bold">Hours</h5>
+                                    <p class="text-muted">24/7 Support Available</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row justify-content-center mt-5">
+                        <div class="col-lg-8">
+                            <div class="card shadow-lg border-0">
+                                <div class="card-body p-5">
+                                    <h3 class="text-center mb-4">Send us a Message</h3>
+                                    <form id="contactForm" novalidate>
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label">Name *</label>
+                                                <input type="text" class="form-control" name="name" required>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Email *</label>
+                                                <input type="email" class="form-control" name="email" required>
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label">Subject</label>
+                                                <select class="form-control" name="subject">
+                                                    <option>General Inquiry</option>
+                                                    <option>Technical Support</option>
+                                                    <option>Health Condition Support</option>
+                                                    <option>Feature Request</option>
+                                                    <option>Business Partnership</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label">Message *</label>
+                                                <textarea class="form-control" rows="5" name="message"
+                                                    required></textarea>
+                                            </div>
+                                            <div class="col-12 text-center">
+                                                <button type="submit" class="btn btn-primary btn-lg">
+                                                    <i class="bi bi-send me-2"></i>Send Message
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Contact Footer -->
+            <footer class="py-5">
+                <div class="container">
+                    <div class="row g-4">
+                        <div class="col-lg-4">
+                            <h5 class="fw-bold mb-3">Get in Touch</h5>
+                            <p class="small text-muted mb-3">Our dedicated support team consists of healthcare
+                                professionals
+                                and technical experts ready to assist you.</p>
+                            <div class="d-flex gap-2">
+                                <span class="badge bg-success">Medical Experts</span>
+                                <span class="badge bg-success">24/7 Available</span>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <h6 class="fw-bold mb-3">Office Location</h6>
+                            <p class="small">
+                                <i class="bi bi-geo-alt-fill me-2"></i>
+                                123 Health Tech Blvd<br>
+                                Wellness City, HC 12345<br>
+                                United States
+                            </p>
+                        </div>
+                        <div class="col-lg-4">
+                            <h6 class="fw-bold mb-3">Business Hours</h6>
+                            <ul class="list-unstyled small">
+                                <li>Customer Support: 24/7</li>
+                                <li>Business Inquiries: Mon-Fri 9AM-6PM EST</li>
+                                <li>Technical Support: 24/7</li>
+                                <li>Medical Consultations: Mon-Fri 8AM-8PM EST</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+
+        <!-- AI Chat Modal -->
+        <div class="modal fade" id="aiChatModal" tabindex="-1" aria-labelledby="aiChatModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="aiChatModalLabel">
+                            <i class="bi bi-robot me-2"></i>VitaScan AI Assistant
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="chatMessages" class="chat-messages mb-3">
+                            <div class="message bot-message">
+                                <div class="d-flex align-items-start mb-3">
+                                    <div class="avatar me-3">
+                                        <i class="bi bi-robot"></i>
+                                    </div>
+                                    <div class="message-content">
+                                        <p class="mb-0">Hello! I'm VitaBot, your health scanning assistant. How can I
+                                            help
+                                            you today?</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="chatInput"
+                                placeholder="Ask me about VitaScan features..." maxlength="500">
+                            <button class="btn btn-primary" id="sendChatBtn" type="button">
+                                <i class="bi bi-send"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Chat Button -->
+        <button class="btn btn-primary rounded-circle position-fixed floating-chat-btn" id="floatingChatBtn"
+            title="Open AI Assistant">
+            <i class="bi bi-chat-dots-fill"></i>
+        </button>
+
+        <!-- Bootstrap 5 JS -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+        <!-- Custom JS -->
+        <script src="app.js"></script>
+</body>
+
+</html>
